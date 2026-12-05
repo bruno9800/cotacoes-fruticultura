@@ -1,0 +1,9 @@
+# HF Brasil / Hortifrúti-Cepea — BRS Vitória
+URL: https://www.hfbrasil.org.br/en/grape-cepea-brs-vitoria-profitability-remains-positive-but-margins-are-a-concern.aspx
+Read: opened 2026-12-04 (crawled <1 min before). Artigo datado "Piracicaba, 27" — sem mês/ano no texto extraído; busca indica ~191 dias antes de 04/12/2026, i.e. ~27/05/2026. Tratar como maio/2026.
+- Jan 1–26 mai 2026, Vale SF: Vitória em cumbuca (container) média R$ 6,70/kg, -12% vs mesmo período 2025, ainda 77% acima do custo estimado Cepea.
+- Embalada Categoria 1: média R$ 9,95/kg no acumulado do ano, +11% vs mesmo período 2025 (oferta mais restrita de embalada).
+- Fatores: calor no início do período reduziu produtividade (mais cachos p/ encher cumbuca 500 g); chuvas depois elevaram umidade/micro-organismos, reduziram aceitação e pressionaram preço da cumbuca; demanda por fruta de menor categoria (baixa renda) em recuo; baixa disponibilidade nas fazendas, recuperação gradual esperada; jul-ago historicamente preços menores (fim 1ª janela exportação + frio reduz consumo interno).
+- Notícias Agrícolas 19/10/2026 (Cepea, semana 13–16/10): branca embalada Cat.1 R$ 11,60/kg (+4,4% s/s), roça R$ 5,50/kg estável; calor ~40°C, bagas amareladas; BRS Vitória embalada R$ 9,80/kg (-2,3% s/s), lotes com resíduos dificultam exportação e acumulam estoques domésticos. URL: https://www.noticiasagricolas.com.br/noticias/hortifruti/429845-uva-cepea-calor-intenso-afeta-qualidade-no-vale-do-sf-mas-oferta-mais-controlada-eleva-precos-das-brancas.html
+- Semana 48/2026 (boletim Embrapa, via Instagram @observatoriodafruticultura, post 27/11/2026): branca embalada R$ 14,54 (+1,75%); negra embalada R$ 11,95 (+5,94%); negra s/ embalagem R$ 6,50 (+8,33%). Fonte secundária (resumo do boletim), não página Embrapa ao vivo.
+- Varejo (contexto apenas, dez/2026): Vitória 500 g R$ 7,89–7,99 (R$ 15,78–15,98/kg) em ofertas 02–06/12; R$ 11,99/kg (02/12); R$ 9,99/500 g (R$ 19,98/kg) Florianópolis 04–06/12.
