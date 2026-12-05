@@ -148,4 +148,27 @@ def render_report(product: dict, reference_date: str, evidence: dict, ai_text: s
             for source in market.get("sources", []):
                 lines.append(f"- {source['name']}: {source['url']}")
     lines.append("")
+    # Conclusão geral: síntese curta + confirmação do preço final de cada mercado.
+    lines += ["## Conclusão", ""]
+    if evidence.get("conclusion"):
+        lines.append(evidence["conclusion"].strip())
+        lines.append("")
+    else:
+        lines.append("Síntese: sem conclusão detalhada nas evidências desta rodada — ver os preços confirmados abaixo.")
+        lines.append("")
+    lines.append("**Confirmação de preço final:**")
+    lines.append("")
+    final_prices = evidence.get("final_prices") or {}
+    for key in ("vale", "ceagesp", "export"):
+        data = evidence.get(key, {}) or {}
+        price = data.get("price")
+        label = markets.get(key, {}).get("label", key)
+        verdict = final_prices.get(key, "")
+        if price is not None:
+            lines.append(f"- **{label}: {data.get('currency', 'R$')} {fmt_br(price)}/{data.get('unit', 'kg')}** — {data.get('date', '')}. {verdict}".strip())
+        elif verdict:
+            lines.append(f"- **{label}:** {verdict}")
+        else:
+            lines.append(f"- **{label}:** sem preço final confirmado nesta rodada.")
+    lines.append("")
     return "\n".join(lines)
