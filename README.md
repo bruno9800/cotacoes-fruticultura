@@ -1,40 +1,89 @@
-# Cotações da Fruticultura
+# Cotações da Fruticultura — gerador de relatórios com IA
 
-Relatórios completos de cotação de produtos da fruticultura, com data de referência em **4 de dezembro de 2026**. Cada relatório cobre três mercados: Vale do Rio São Francisco (produtor/atacado), São Paulo — CEAGESP (atacado) e exportação (FOB, destinos, volumes e valores).
+Um projeto em Python que **gera um relatório de cotação para um produto da fruticultura** a partir de um arquivo de configuração do produto. Você informa o produto, ele busca as fontes, sintetiza os dados e monta o relatório em Markdown nos três mercados: Vale do Rio São Francisco, São Paulo (CEAGESP) e exportação.
 
-## Relatórios
+Os relatórios prontos de 04/12/2026 que estavam aqui antes viraram exemplos de saída, em `manga-tommy/report.md` e `uva-vitoria/report.md`. O conteúdo principal agora é o gerador.
 
-### Manga Tommy Atkins — [`manga-tommy/report.md`](manga-tommy/report.md)
+## Como funciona
 
-- **Vale do São Francisco, ao produtor:** R$ 1,27/kg na semana 48/2026 (Cepea/ESALQ via Observatório da Manga da Embrapa), +3,3% vs semana 47, −26,6% vs mesma semana de 2025.
-- **São Paulo, CEAGESP (atacado):** ~R$ 3,32/kg no fechamento de outubro/2026; na semana 49 (30/11–04/12) a Tommy foi listada apenas como “tendência favorável de compra”, sem preço numérico.
-- **Exportação:** FOB médio de outubro/2026 US$ 1,31/kg, volume 49,9 mil t, receita ~US$ 65 milhões. Destinos jan–out/2026: Holanda 46%, EUA 16%, Espanha 16%.
+1. **Produto** — um arquivo em `products/<produto>.json` descreve o produto: nome, variedade, unidade, peso da caixa, mercados e as fontes de cada mercado (Embrapa/Cepea, CEAGESP, Comex Stat/MDIC e outras).
+2. **Busca** — `src/cotacoes/fetch.py` tenta buscar o texto das fontes. Fontes que exigem JavaScript, que dão timeout ou que não trazem o dado do dia são registradas em “Não foi possível verificar”, nunca inventadas.
+3. **Síntese com IA (opcional)** — se `OPENAI_API_KEY` estiver definida, `src/cotacoes/llm.py` envia as evidências coletadas e o prompt de `prompts/report.md` para um modelo compatível com a API da OpenAI, que redige a leitura geral, a tendência e os fatores. Sem chave, o relatório é montado com o modelo determinístico de `src/cotacoes/report.py`, a partir das evidências.
+4. **Montagem** — `src/cotacoes/report.py` calcula variações (%), equivalentes por caixa, monta a tabela comparativa entre os três mercados e a seção de fontes, sempre com data e unidade explícitas.
 
-### Uva Vitória (BRS Vitória) — [`uva-vitoria/report.md`](uva-vitoria/report.md)
+## Uso
 
-- **Vale do São Francisco, ao produtor:** negra sem semente embalada (≈ Vitória) R$ 11,95/kg na semana 48/2026 (+5,94% na semana); sem embalagem R$ 6,50/kg (+8,33%).
-- **São Paulo, CEAGESP (atacado), boletim 02/12/2026:** Vitória classe A R$ 13,45/kg (comum, faixa 12,50–14,42); classe B R$ 10,90/kg (comum).
-- **Exportação:** não há FOB específico da Vitória nas fontes consultadas; uva de mesa em geral, FOB médio de outubro/2026 US$ 2,43/kg, 16.582 t, ~US$ 40,3 milhões; Europa 73% do volume.
+```bash
+# sem dependências externas para o modo com evidências
+python -m cotacoes --product manga-tommy --reference-date 2026-12-04 \
+  --evidence examples/evidence/manga-tommy-2026-12-04.json \
+  --output out/manga-tommy-2026-12-04.md
+
+# tentando buscar as fontes ao vivo (requer internet; falhas viram "não verificado")
+python -m cotacoes --product uva-vitoria --reference-date 2026-12-04 --fetch \
+  --output out/uva-vitoria-2026-12-04.md
+
+# com síntese por IA (requer OPENAI_API_KEY e, opcionalmente, OPENAI_MODEL)
+export OPENAI_API_KEY="..."
+python -m cotacoes --product manga-tommy --reference-date 2026-12-04 \
+  --evidence examples/evidence/manga-tommy-2026-12-04.json \
+  --output out/manga-tommy-2026-12-04.md
+```
+
+Listar produtos disponíveis:
+
+```bash
+python -m cotacoes --list
+```
+
+## Adicionar um novo produto
+
+Copie `products/manga-tommy.json` para `products/<novo-produto>.json` e ajuste nome, variedade, mercados, fontes e pesos de caixa. Depois rode:
+
+```bash
+python -m cotacoes --product <novo-produto> --reference-date 2026-12-09 --fetch \
+  --output out/<novo-produto>-2026-12-09.md
+```
 
 ## Estrutura
 
 ```
 .
 ├── README.md
-├── manga-tommy/
-│   ├── report.md
-│   └── notes/          # notas de trabalho por fonte
-└── uva-vitoria/
-    ├── report.md
-    └── notes/          # notas de trabalho por fonte
+├── pyproject.toml
+├── requirements.txt
+├── products/
+│   ├── manga-tommy.json      # configuração do produto
+│   └── uva-vitoria.json
+├── prompts/
+│   └── report.md             # prompt usado na síntese com IA
+├── src/cotacoes/
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── cli.py                # CLI: --product, --reference-date, --fetch, --evidence
+│   ├── config.py             # carrega products/*.json
+│   ├── fetch.py              # busca as fontes (urllib, sem dependências)
+│   ├── llm.py                # cliente OpenAI-compatível (opcional)
+│   └── report.py             # cálculos e montagem do Markdown
+├── examples/
+│   └── evidence/             # evidências usadas nos relatórios de exemplo
+├── tests/
+│   └── test_report.py
+├── manga-tommy/              # exemplo de saída (04/12/2026)
+└── uva-vitoria/              # exemplo de saída (04/12/2026)
 ```
 
-## Fontes
+## Testes
 
-Cepea/ESALQ, Embrapa (Observatório da Manga e Observatório da Uva), CEAGESP, Comex Stat/MDIC, Abrafrutas, Conab, HF Brasil e notícias do setor. As fontes completas, com links, estão no final de cada `report.md`.
+```bash
+python -m pytest tests/ -q
+# sem pytest instalado:
+python -m unittest discover -s tests -v
+```
 
-## Atenção
+## Regras do relatório
 
-- Não há cotação oficial publicada para o dia exato de 04/12/2026 em nenhum dos três mercados; cada relatório usa o dado mais recente disponível, com a data explícita.
-- Valores por caixa, salvo indicação em contrário, são equivalentes calculados (preço por kg × peso da caixa), não cotações publicadas.
-- No relatório da uva, os valores do Vale são apresentados como “negra sem semente (≈ Vitória)”, porque as séries Cepea/Embrapa são divulgadas por categoria; os valores rotulados “Vitória” são os da CEAGESP e do HF Brasil.
+- Nunca inventar um preço para a data exata: sem cotação publicada, usar o dado mais recente, com a data explícita.
+- Valores por caixa são equivalentes calculados (preço por kg × peso da caixa), salvo indicação em contrário.
+- Fontes com data, URL e o que foi verificado ao vivo ou apenas via índice.
+- O que não foi encontrado vai para “Não foi possível verificar”, com o motivo.
